@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+!uploads/
+uploads/*
+!uploads/alpine.mp4
+!uploads/city.mp4
+!uploads/hills.mp4
+!uploads/ocean.mp4
+!uploads/orbit.mp4
+!uploads/sunset.mp4
+application-local.yml
+config/application.yml
+http-client.private.env.json
+.env*
+*.log

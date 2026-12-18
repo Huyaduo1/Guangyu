@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: shortvideo-backend
+  sql:
+    init:
+      mode: never
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 101MB
+
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 12h
+      tracking-modes: cookie
+      cookie:
+        http-only: true
+        same-site: strict
+
+mybatis:
+  mapper-locations: classpath:/mapper/*.xml
+  type-aliases-package: com.shortvideo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    use-actual-param-name: true
+
+video:
+  directory: uploads

@@ -1,0 +1,103 @@
+main,.bar-inner{width:100%;max-width:var(--max-width);margin-inline:auto;padding-inline:var(--gutter)}
+main{padding-block:32px 70px}
+main.gallery-page{padding-top:0}
+main:has(.theater){padding-top:16px}
+main>:is(.profile,.activity-view,.theater){animation:arrive .22s ease-out}
+.topbar{
+  position:sticky;top:0;z-index:50;height:var(--header);border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--paper) 94%,transparent);
+}
+.topbar:before{content:'';position:absolute;inset:0;backdrop-filter:blur(18px);z-index:-1;pointer-events:none}
+.bar-inner{display:flex;height:100%;align-items:center;column-gap:clamp(14px,1.65vw,25px);position:relative}
+.brand{display:inline-flex;align-items:center;gap:9px;flex:none;color:var(--ink);font-weight:750;font-size:23px;line-height:1;letter-spacing:.04em}
+.brand:hover{color:var(--ink)}
+.brand img{width:36px;height:36px}
+.desktop-nav{display:flex;align-items:stretch;height:100%;gap:clamp(20px,2.7vw,44px);margin-left:1.6vw}
+.desktop-nav button,.mobile-nav button,.site-search button,.desktop-user,.account-panel button{background:transparent}
+.desktop-nav button{position:relative;color:var(--sub);padding:0 3px;font-size:15px;font-weight:500}
+.desktop-nav button:hover,.desktop-user:hover{background:transparent;color:var(--blue)}
+.desktop-nav button[aria-current=page]{font-weight:650;color:var(--ink)}
+.desktop-nav button[aria-current=page]:after{
+  position:absolute;content:'';height:3px;width:20px;bottom:-1px;border-radius:3px;background:var(--blue);
+}
+.site-search{
+  display:flex;align-items:center;min-width:0;width:clamp(160px,24vw,340px);
+  margin-left:auto;height:38px;padding:0 10px 0 5px;gap:1px;background:var(--fill);border-radius:11px;
+  color:var(--muted);transition:box-shadow .18s,background-color .15s;
+}
+.site-search:focus-within{background:var(--paper);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 46%,transparent)}
+.site-search button{color:inherit;padding:5px 6px;flex:none}
+.site-search button:hover{color:var(--ink);background:none}
+.site-search svg{width:17px;height:17px}
+.site-search input{flex:1;min-width:0;background:none;border:0;outline:0;box-shadow:none;padding:0 2px;color:var(--ink)}
+.site-search input::-webkit-search-cancel-button{display:none}
+.site-search kbd{
+  display:inline-grid;place-items:center;width:19px;height:21px;background:var(--paper);
+  font:500 12px system-ui;border-radius:5px;border:1px solid var(--line);
+}
+.site-search:focus-within kbd{visibility:hidden}
+.publish-button{padding-inline:17px;height:38px;border-radius:11px;font-size:14px}
+.publish-button svg{stroke-width:2.1;width:18px}
+.desktop-user{padding:0;width:36px;height:36px;flex:none;border-radius:50%;color:var(--sub)}
+.login-link{padding:8px 2px;color:var(--ink);margin-right:-6px}
+.mobile-nav,.mobile-login{display:none}
+.app-popover{
+  position:absolute;background:var(--paper);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
+  border:1px solid var(--line);transform-origin:top right;z-index:5;padding:7px;
+}
+.account-panel{right:var(--gutter);top:calc(100% - 3px);width:258px;max-height:calc(100dvh - var(--header) - 18px);overflow:auto}
+.account-panel>button,.filter-menu>div>button{
+  width:100%;justify-content:flex-start;padding:10px 13px;color:var(--sub);gap:12px;font-weight:500;
+}
+.account-panel button:hover,.filter-menu>div>button:hover{background:var(--fill);color:var(--ink)}
+.account-panel>button.active,.filter-menu>div>button[aria-pressed=true]{color:var(--blue)}
+.account-panel .profile-link{padding-block:13px;text-align:left;color:var(--ink);margin-bottom:5px}
+.account-panel .profile-link img{height:40px;width:40px}
+.profile-link>span{flex:1}
+.profile-link b{font-size:15px;font-weight:650}
+.profile-link small{display:block;font-size:12px;margin-top:4px;text-overflow:ellipsis;overflow:hidden}
+.theme-group{padding:10px 8px}
+.account-panel button+.theme-group{margin-top:6px;border-top:1px solid var(--line)}
+.theme-group small{display:block;margin:0 4px 8px}
+.theme-group>div{display:flex;gap:2px;background:var(--fill);padding:3px;border-radius:10px}
+.theme-group button{flex:1;padding:7px 0;gap:5px;font-size:12px;color:var(--sub);font-weight:500;border-radius:8px}
+.theme-group svg{height:15px;width:15px}
+.theme-group button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0001}
+.account-panel .sign-out{color:var(--muted)}
+.account-panel .sign-out:hover{color:var(--danger)}
+@media(max-width:900px){
+  .bar-inner{gap:15px}
+  .desktop-nav{gap:18px;margin-left:8px}
+  .desktop-nav button{padding:0 1px;font-size:14px}
+  .site-search kbd{display:none}
+  .brand{font-size:21px;gap:6px}.brand img{width:32px;height:32px}
+  .publish-button{padding-inline:12px}
+}
+@media(max-width:740px) and (min-width:641px){
+  .desktop-nav{gap:12px;margin-left:4px}
+  .bar-inner{gap:10px}.site-search{width:20vw}
+}
+@media(max-width:640px){
+  main{padding-block:16px calc(88px + env(safe-area-inset-bottom))}
+  main:has(.theater){padding-top:4px}
+  .topbar{border:0;background:color-mix(in srgb,var(--bg) 96%,transparent)}
+  .bar-inner{gap:21px}
+  .brand{font-size:20px}.brand img{height:31px;width:31px}
+  .desktop-nav,.desktop-user,.publish-button,.login-link{display:none}
+  .site-search{flex:1;height:35px}
+  .site-search input{font-size:16px}
+  .mobile-nav{
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+    position:fixed;inset:auto 0 0;z-index:51;min-height:calc(62px + env(safe-area-inset-bottom));
+    padding:0 6px env(safe-area-inset-bottom);border-top:1px solid var(--line);
+    background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(18px);
+  }
+  .mobile-nav button{flex-direction:column;height:58px;padding:0;gap:4px;font-size:11px;color:var(--muted);font-weight:500}
+  .mobile-nav button:hover{background:none}
+  .mobile-nav button[aria-current=page],.mobile-nav button[aria-expanded=true]{color:var(--blue)}
+  .mobile-nav svg{width:21px;height:21px}
+  .mobile-nav .mobile-publish svg{width:41px;height:34px;padding:6px 8px;background:#405bee;color:white;border-radius:11px}
+  .mobile-login{display:inline-flex}
+  .account-panel{position:fixed;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));transform-origin:bottom right;max-height:calc(100dvh - 80px - env(safe-area-inset-bottom))}
+  .account-panel>button{min-height:44px}
+}

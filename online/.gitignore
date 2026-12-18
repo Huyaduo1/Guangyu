@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env.local
+.idea/
+*.log
+.web/
+.env*
+*.tar.gz

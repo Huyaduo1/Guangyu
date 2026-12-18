@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shortvideo.mapper.InteractionMapper">
+    <select id="reaction" resultType="Long">
+        SELECT video_id FROM reactions WHERE actor_id=#{actorId} AND video_id=#{videoId} AND kind=#{kind} FOR UPDATE
+    </select>
+
+    <insert id="add">
+        INSERT INTO reactions(actor_id,video_id,kind) VALUES(#{actorId},#{videoId},#{kind})
+    </insert>
+
+    <delete id="cancel">
+        DELETE FROM reactions WHERE actor_id=#{actorId} AND video_id=#{videoId} AND kind=#{kind}
+    </delete>
+
+    <insert id="record">
+        INSERT INTO events(actor_id,video_id,kind,request_id) VALUES(#{actorId},#{videoId},#{kind},#{requestId})
+        ON DUPLICATE KEY UPDATE id=events.id
+    </insert>
+
+    <select id="recorded" resultType="map">
+        SELECT id,video_id AS videoId FROM events WHERE actor_id=#{actorId} AND kind=#{kind}
+        AND request_id=#{requestId} FOR UPDATE
+    </select>
+
+    <insert id="comment">
+        INSERT INTO comments(actor_id,video_id,body) VALUES(#{actorId},#{videoId},#{body})
+    </insert>
+
+    <select id="lastId" resultType="_long">
+        SELECT LAST_INSERT_ID()
+    </select>
+
+    <update id="deleteComment">
+        UPDATE comments SET deleted_at=NOW(6) WHERE id=#{id} AND actor_id=#{actor} AND deleted_at IS NULL
+    </update>
+
+    <select id="comments" resultType="map">
+        SELECT c.id,c.actor_id AS actorId,u.nickname,c.body,c.created_at AS createdAt
+        FROM comments c JOIN users u ON u.id=c.actor_id JOIN videos v ON c.video_id=v.id
+        WHERE c.video_id=#{id} AND v.deleted_at IS NULL AND c.deleted_at IS NULL
+        ORDER BY c.created_at DESC,c.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+</mapper>

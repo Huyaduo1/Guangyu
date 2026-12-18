@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shortvideo.mapper.StatisticsMapper">
+    <select id="video" resultType="map">
+        SELECT s.video_id AS videoId,s.likes,s.saves,s.shares,s.plays,s.viewers,s.comments
+        FROM video_stats s JOIN videos v ON v.id=s.video_id WHERE v.id=#{id} AND v.deleted_at IS NULL
+    </select>
+
+    <select id="actions" resultType="map">
+        SELECT kind,COUNT(*) AS total FROM activity WHERE actor_id=#{id} GROUP BY kind ORDER BY kind
+    </select>
+
+    <select id="platform" resultType="map">
+        SELECT (SELECT COUNT(*) FROM users) AS users,
+         (SELECT COUNT(*) FROM videos WHERE deleted_at IS NULL) AS videos,
+         (SELECT COUNT(*) FROM events WHERE kind='PLAY') AS plays,
+         (SELECT COUNT(DISTINCT actor_id) FROM events WHERE kind='PLAY') AS viewers,
+         (SELECT COUNT(*) FROM events WHERE kind='SHARE') AS shares,
+         (SELECT COUNT(*) FROM activity) AS actions
+    </select>
+
+    <select id="history" resultType="map">
+        SELECT a.ref_id AS refId,a.actor_id AS userId,u.nickname,a.video_id AS videoId,v.title,
+          v.deleted_at AS videoDeletedAt,v.author_id AS authorId,b.nickname AS author,
+          a.target_id AS targetId,t.nickname AS target,a.kind,a.happened_at AS happenedAt,a.body
+        FROM
+        <choose>
+          <when test="q.kind == 'PLAY' or q.kind == 'SHARE'">
+            (SELECT id AS ref_id,actor_id,video_id,NULL AS target_id,kind,happened_at,NULL AS body FROM events)
+          </when>
+          <otherwise>activity</otherwise>
+        </choose> a
+        JOIN users u ON u.id=a.actor_id LEFT JOIN videos v ON v.id=a.video_id
+        LEFT JOIN users b ON b.id=v.author_id LEFT JOIN users t ON t.id=a.target_id
+        <where>
+          <if test="q.userId != null">AND a.actor_id=#{q.userId}</if>
+          <if test="q.videoId != null">AND a.video_id=#{q.videoId}</if>
+          <if test="q.kind != null">AND a.kind=#{q.kind}</if>
+          <if test="q.from != null">AND a.happened_at >= #{q.from}</if>
+          <if test="q.to != null">AND a.happened_at &lt; #{q.to}</if>
+        </where>
+        ORDER BY a.happened_at DESC,a.kind,a.ref_id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+</mapper>

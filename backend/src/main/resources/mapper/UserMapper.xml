@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.shortvideo.mapper.UserMapper">
+    <select id="credentials" resultType="User">
+        SELECT id,account,pass_hash,nickname,bio,is_admin AS admin,created_at
+        FROM users WHERE account=#{account}
+    </select>
+
+    <insert id="register">
+        INSERT INTO users(account,pass_hash,nickname) VALUES(#{account},#{hash},#{nickname})
+    </insert>
+
+    <update id="edit">
+        UPDATE users SET nickname=#{nickname}, bio=#{bio} WHERE id=#{id}
+    </update>
+
+    <select id="profile" resultType="map">
+        SELECT u.id,u.account,u.nickname,u.bio,u.created_at AS createdAt,
+          (SELECT COUNT(*) FROM follows WHERE actor_id=u.id AND active=1) AS following,
+          (SELECT COUNT(*) FROM follows WHERE target_id=u.id AND active=1) AS fans,
+          EXISTS(SELECT 1 FROM follows WHERE actor_id=#{me} AND target_id=u.id AND active=1) AS followed,
+          COUNT(v.id) AS works,COALESCE(SUM(s.likes),0) AS likes,COALESCE(SUM(s.saves),0) AS saves,
+          COALESCE(SUM(s.plays),0) AS plays,COALESCE(SUM(s.shares),0) AS shares,
+          COALESCE(SUM(s.comments),0) AS comments
+        FROM users u LEFT JOIN videos v ON v.author_id=u.id AND v.deleted_at IS NULL
+        LEFT JOIN video_stats s ON s.video_id=v.id
+        WHERE u.id=#{id} GROUP BY u.id
+    </select>
+
+    <select id="lockUser" resultType="Long">
+        SELECT id FROM users WHERE id=#{id} FOR UPDATE
+    </select>
+
+    <select id="activeFollow" resultType="Long">
+        SELECT id FROM follows WHERE actor_id=#{actor} AND target_id=#{target} AND active=1 FOR UPDATE
+    </select>
+
+    <insert id="follow">
+        INSERT INTO follows(actor_id,target_id) VALUES(#{actorId},#{targetId})
+    </insert>
+
+    <update id="unfollow">
+        UPDATE follows SET ended_at=NOW(6) WHERE id=#{id} AND ended_at IS NULL
+    </update>
+
+    <select id="people" resultType="map">
+        SELECT u.id,u.account,u.nickname,f.started_at AS startedAt FROM follows f
+        <choose>
+          <when test="fans">JOIN users u ON u.id=f.actor_id WHERE f.target_id=#{id}</when>
+          <otherwise>JOIN users u ON u.id=f.target_id WHERE f.actor_id=#{id}</otherwise>
+        </choose>
+        AND f.active=1 ORDER BY f.started_at DESC,f.id DESC LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+</mapper>

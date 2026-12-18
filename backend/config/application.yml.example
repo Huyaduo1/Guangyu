@@ -1,0 +1,6 @@
+# 复制到同一目录并重命名为 application.yml。只修改自己的副本，不要提交密码。
+spring:
+  datasource:
+    url: 'jdbc:mysql://127.0.0.1:3306/cliplab?connectionTimeZone=Asia/Shanghai&characterEncoding=UTF-8'
+    username: 'root'
+    password: '替换为你的MySQL密码'

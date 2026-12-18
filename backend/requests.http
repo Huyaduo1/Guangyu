@@ -1,0 +1,43 @@
+@base = http://localhost:8080/api
+@video = 1
+
+### 先在网页注册。在本地 http-client.private.env.json 中设置 account 和 password，选择对应环境后登录。
+POST {{base}}/users/login
+Content-Type: application/json
+
+{"account":"{{account}}","password":"{{password}}"}
+
+### 本人身份
+GET {{base}}/users/me
+
+### 按作者查询
+GET {{base}}/videos?authorId=2&sort=desc&page=1&size=12
+
+### 统计
+GET {{base}}/statistics/videos/{{video}}
+
+### 点赞，连续执行两次不重复计数
+POST {{base}}/videos/{{video}}/like
+
+### 播放重试使用同一个编号
+POST {{base}}/videos/{{video}}/play
+Idempotency-Key: demo-play-01
+
+### 转发
+POST {{base}}/videos/{{video}}/share
+Idempotency-Key: demo-share-01
+
+### 评论
+POST {{base}}/videos/{{video}}/comments
+Content-Type: application/json
+
+{"body":"一条用于验证的评论"}
+
+### 本人明细
+GET {{base}}/activities?videoId={{video}}
+
+### 观看历史
+GET {{base}}/users/me/history?from=2026-01-01T00:00:00&to=2027-01-01T00:00:00
+
+### 退出
+POST {{base}}/users/logout

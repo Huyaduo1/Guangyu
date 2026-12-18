@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>进入影廊 · 光屿</title><link rel="icon" href="/mark.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:#f0f3fa;color:#171a29;font-family:system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:410px;width:100%;overflow:hidden;border-radius:26px;box-shadow:0 18px 70px #24385615,0 2px 6px #24385608;background:#fff}
+header{position:relative;isolation:isolate;overflow:hidden;color:white;background:linear-gradient(158deg,#294d9a,#849ccf 51%,#ffcba4);height:176px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:680;letter-spacing:1px;padding:25px 30px;position:relative}
+svg{width:100%;position:absolute;bottom:-1px}
+form{padding:30px 30px 22px} h1{font-size:25px;margin:0 0 12px;letter-spacing:-.5px}
+p{font-size:15px;line-height:1.65;color:#666d7d;margin:0 0 24px}
+input,button{display:block;width:100%;border-radius:12px;font:inherit;height:48px;border:1px solid #dbe0eb;padding:0 15px}
+input{background:#f8f9fc;color:inherit}button{border:0;background:#405bfa;color:white;font-weight:600;margin-top:12px;cursor:pointer}
+:focus-visible{outline:3px solid #7f9cff;outline-offset:2px}button:hover{background:#2c48ec}button:disabled{opacity:.7}
+output{display:block;margin-top:12px;min-height:20px;font-size:14px;color:#bf3045}
+@media(prefers-color-scheme:dark){body{background:#0d0f17;color:#fafafa}main{background:#1b1e28}p{color:#b1b7c6}input{background:#12151d;border-color:#363a48}output{color:#ffa2a9}}
+</style></head><body><main><header>
+<svg viewBox="0 0 420 176" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="lake" x2=".1" y2="1"><stop stop-color="#7184c2"/><stop offset="1" stop-color="#293e7d"/></linearGradient></defs>
+<circle cx="291" cy="91" r="26" fill="#fff4d5"/>
+<path fill="#777fba" d="M0 77 Q52 83 83 98 T184 104 Q210 97 257 115 Q294 122 351 99 T420 77V138H0"/>
+<path fill="url(#lake)" d="M0 118h420v60H0z"/>
+<path d="M257 120h69m-53 5h36m-44 4h56m-36 4h16m-30 6h38m-25 7h13m-20 6h23" stroke="#ffdab5" stroke-linecap="round" opacity=".85"/>
+<path fill="#364b86" d="M0 83Q26 77 61 94T123 111Q162 111 214 128H0M420 100Q386 102 347 120L325 124H420"/>
+<path fill="#1c2e63" d="M0 102Q39 111 68 128T152 151Q172 151 224 176H0M420 131Q399 144 375 150L334 162L306 176H420"/>
+<path d="M178 61q6-2 10 3q1-5 8-7m8-14q5-1 8 3q2-5 7-6" stroke="#fcfcff" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
+<div class="brand"><img src="/mark.svg" width="31" height="31" alt="">光屿</div></header>
+<form><h1>欢迎来到影廊</h1><p>这里仅向受邀的朋友开放。<br>粘贴邀请链接或邀请码，进入后即可注册或登录。</p>
+<input type="password" autocomplete="off" aria-label="邀请链接或邀请码" placeholder="邀请链接或邀请码" required maxlength="600">
+<button>进入光屿</button><output aria-live="polite"></output></form></main>
+<script>
+const form=document.querySelector('form'),input=form.querySelector('input'),btn=form.querySelector('button'),out=form.querySelector('output')
+async function enter(value){
+ const code=value.trim().split('#join=').pop()
+ out.textContent='';btn.disabled=true;btn.textContent='正在验证…'
+ try {
+ const res=await fetch('/api/enter',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})})
+ const data=await res.json()
+ if(data.code!==200)throw Error(data.message)
+ location.replace(data.data.owner?'/?owner=1':'/')
+ }catch(e){out.textContent=e.message.includes('邀请')?e.message:'连接失败，请稍后再试';btn.disabled=false;btn.textContent='进入光屿';input.focus()}
+}
+form.onsubmit=e=>{e.preventDefault();enter(input.value)}
+if(location.hash.startsWith('#join=')){
+ const pass=location.hash.slice(6);history.replaceState(null,'','/invite');enter(pass)
+}
+</script></body></html>
